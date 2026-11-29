@@ -48,7 +48,7 @@ Case 11 (the case 1 function, resent) ran on 28 Nov as an OpenClaw model turn (b
   correctly, so line breaks alone don't explain it. A false FIX costs the agent one retry and, under the skill,
   ends with the user seeing the result and the reason. It never lets a bad result through.
 - **Case 8's FIX came from the free `mustInclude` check (`#42` missing).** The judge alone said `partially_satisfies`, which the server also treats as not a pass.
-- **No defective result got SUBMIT.** On 10 calls that is a small sample. Our larger runs found the judge too
+- **No defective result got SUBMIT.** On 11 calls that is a small sample. Our larger runs found the judge too
   lenient on outside data (about 4 of 10 weaker outputs passed on LLMBar; see the top-level README).
 - Every judged call returned a receipt hash. The 5 from 26 Nov are **settled**: on 2026-11-26 ~18:5x UTC each one was found in epoch 58's block on the
   node (`GET https://devnode.telegraphprotocol.com/v1/blocks/58/deliveries/<hash>`: intent TASK_EXECUTION_QUALITY_GENERAL, 10,000 uUSDC,
@@ -56,7 +56,7 @@ Case 11 (the case 1 function, resent) ran on 28 Nov as an OpenClaw model turn (b
 - On 2026-11-26 ~18:5x UTC a further try at cases 6 and 8 came back HOLD before any payment: "this connection has used its 5 checks for
   today (UTC)". That is the hosted server's daily cap failing closed (no judgement, no charge, and the agent is told not to say done);
   cases 6-8 run after 00:00 UTC on 27 Nov.
-- Spend: 10 judgements × $0.01 test USDC = $0.10 (testnet).
+- Spend: 11 judgements × $0.01 test USDC = $0.11 (testnet): 10 on 26-27 Nov, 1 on 28 Nov (case 11).
 
 ## A real model turn (Hermes + Gemini)
 

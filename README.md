@@ -72,6 +72,18 @@ Both were run in a sandbox with the real framework CLIs (`openclaw mcp probe`, `
 checks through each framework's MCP client. The results, including a correct answer the judge rejected, are in
 [integrations/RESULTS-openclaw-hermes.md](integrations/RESULTS-openclaw-hermes.md).
 
+## Use cases #19 and #20
+
+Two of Telegraph's listed use cases were built and measured in this repository:
+
+- **#19, native Telegraph integration in OpenClaw and Hermes Agent:** the setups in [integrations/](integrations/), run with each
+  framework's own CLI (`openclaw mcp probe`, `hermes mcp test`: 1 tool each), plus one real model turn per framework. In Hermes the
+  model checked its own wrong draft, got `FIX` with the reason, corrected it, checked again, got `SUBMIT`, and only then answered.
+- **#20, independent agent task verification:** 8 tasks with known answers, frozen in a commit before any was sent, plus 3 follow-ups:
+  11 judged calls, 10 right, 6 of 6 defective results stopped, 1 correct result wrongly sent to `FIX`; 11 of 11 receipts settled; $0.11 in test USDC.
+
+Every call, transcript and receipt: [integrations/RESULTS-openclaw-hermes.md](integrations/RESULTS-openclaw-hermes.md).
+
 ## In code
 
 **JavaScript / TypeScript** (Node 18+, Bun, Deno):
@@ -121,13 +133,16 @@ v = done_check(task, result, must_include=["total"])
   When either runs out you get `HOLD` with the reason, never a silent pass.
 - Your task and result are sent to a Telegraph Miner to be judged. Don't send secrets or personal data.
   The hosted service keeps counts only: no task text, no IP address.
+- The hosted service's code is not in this repository: it is `hosted/worker.mjs` in the
+  [gig-guard repository](https://github.com/swiftbotlabs/gig-guard/blob/main/hosted/worker.mjs). Gig Guard is a separate product
+  (an agent loop with spend caps, confirm mode and more gates) that uses done-check as its deliver gate; this repository is the check alone.
 - For your own volume, run the same gate on your own escrow: see the
   [Gig Guard tutorial](https://github.com/swiftbotlabs/gig-guard/blob/main/docs/TUTORIAL-done-check.md).
 
 ## How good is the judge?
 
 We measured the same decision on a 40-case known-answer set (20 correct deliverables, 20 with planted defects), over 3 runs.
-That set is ours, so it is the easy test: the planted defects were held back in all 3 runs, and unclear cases became `HOLD`. On 20 cases we did not write ([LLMBar](https://github.com/princeton-nlp/LLMBar), frozen before the run) the judge was too lenient: it submitted about 4 of 10 weaker outputs per run (range 3-5 over 3 runs), and some cases got no Miner answer ([outsider results](https://github.com/swiftbotlabs/gig-guard/blob/main/eval/deliver/outsider/RESULTS.md)). Confirm mode in gig-guard (a second Miner must agree before `SUBMIT`) let 2 of 10 through in one labelled, not blind, run. Treat `SUBMIT` as a strong hint, not proof, and keep a human on anything that matters.
+That set is ours, so it is the easy test: the planted defects were held back in all 3 runs, and unclear cases became `HOLD`. On 20 cases we did not write ([LLMBar](https://github.com/princeton-nlp/LLMBar), frozen before the run) the judge was too lenient: it submitted about 4 of 10 weaker outputs per run (range 3-5 over 3 runs), and some cases got no Miner answer ([outsider results](https://github.com/swiftbotlabs/gig-guard/blob/main/eval/deliver/outsider/RESULTS.md)). In Gig Guard, confirm mode (a second Miner must agree before `SUBMIT`) let about 1.3 of 10 weaker outputs through over 3 blind runs on the same 20 cases, and submitted 5.7 of 10 correct ones ([V8 results](https://github.com/swiftbotlabs/gig-guard/blob/main/eval/deliver/outsider/V8-RESULTS.md)). The hosted check here runs one judge, not confirm mode. Treat `SUBMIT` as a strong hint, not proof, and keep a human on anything that matters.
 The method, the misses and every receipt are in
 [gig-guard/eval/deliver/RESULTS.md](https://github.com/swiftbotlabs/gig-guard/blob/main/eval/deliver/RESULTS.md).
 
